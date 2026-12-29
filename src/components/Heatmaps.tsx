@@ -13,8 +13,6 @@ import {
 import { getColorAt, objectToRGBAString } from "@/lib/utils-gradient";
 
 import { Checkbox } from "@/components/ui/checkbox";
-import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button";
 import { HeatmapSlider } from "./Slider";
 
 import { IperfTestProperty } from "@/lib/types";
@@ -85,15 +83,13 @@ export function Heatmaps() {
     (keyof IperfTestProperty)[]
   >(["bitsPerSecond"]);
 
-  const [showSignalStrengthAsPercentage, setShowSignalStrengthAsPercentage] =
-    useState(true);
+  const [showSignalStrengthAsPercentage] = useState(true);
 
   // Test series comparison state
   const [compareSeriesIds, setCompareSeriesIds] = useState<string[]>([]);
   const [comparePointsMap, setComparePointsMap] = useState<
     Record<string, SurveyPoint[]>
   >({});
-  const [overlayMode, setOverlayMode] = useState(false);
 
   // const r1 = calculateRadiusByDensity; // bad for small numbers of points
   const r2 = calculateRadiusByBoundingBox;
@@ -484,7 +480,8 @@ export function Heatmaps() {
       const comparePoints = comparePointsMap[compareSeriesId];
       if (!comparePoints) continue;
       const compareSeriesName =
-        settings.series.find((s) => s.id === compareSeriesId)?.name || compareSeriesId;
+        settings.series.find((s) => s.id === compareSeriesId)?.name ||
+        compareSeriesId;
 
       for (const metric of selectedMetrics) {
         if (metric === "signalStrength") {
@@ -708,7 +705,9 @@ export function Heatmaps() {
                 {heatmaps[metric] && (
                   <div>
                     <p className="text-sm font-semibold text-gray-600 mb-1">
-                      {settings.series.find((s) => s.id === settings.currentSeriesId)?.name || "Current"}
+                      {settings.series.find(
+                        (s) => s.id === settings.currentSeriesId,
+                      )?.name || "Current"}
                     </p>
                     <HeatmapImage
                       src={heatmaps[metric]}
@@ -724,11 +723,15 @@ export function Heatmaps() {
                 )}
                 {compareSeriesIds.map((seriesId) => {
                   const heatmap = heatmaps[`${metric}-${seriesId}`];
-                  const seriesName = settings.series.find((s) => s.id === seriesId)?.name || seriesId;
+                  const seriesName =
+                    settings.series.find((s) => s.id === seriesId)?.name ||
+                    seriesId;
                   if (!heatmap) return null;
                   return (
                     <div key={`${metric}-${seriesId}`}>
-                      <p className="text-sm font-semibold text-gray-600 mb-1">{seriesName}</p>
+                      <p className="text-sm font-semibold text-gray-600 mb-1">
+                        {seriesName}
+                      </p>
                       <HeatmapImage
                         src={heatmap}
                         alt={`Heatmap for ${metricTitles[metric]} - ${seriesName}`}
@@ -742,7 +745,8 @@ export function Heatmaps() {
               <div className="grid grid-cols-2 gap-4">
                 {selectedProperties.map((testType) => {
                   const currentHeatmap = heatmaps[`${metric}-${testType}`];
-                  const entries: { key: string; src: string | null; alt: string }[] = [];
+                  const entries: { key: string; src: string; alt: string }[] =
+                    [];
                   if (currentHeatmap) {
                     entries.push({
                       key: `${metric}-${testType}`,
@@ -751,7 +755,8 @@ export function Heatmaps() {
                     });
                   }
                   for (const seriesId of compareSeriesIds) {
-                    const compareHeatmap = heatmaps[`${metric}-${testType}-${seriesId}`];
+                    const compareHeatmap =
+                      heatmaps[`${metric}-${testType}-${seriesId}`];
                     if (compareHeatmap) {
                       entries.push({
                         key: `${metric}-${testType}-${seriesId}`,

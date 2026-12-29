@@ -1,9 +1,6 @@
 import React, { ReactNode, useRef, useState } from "react";
 import { useEffect } from "react";
-import {
-  delay,
-  rssiToPercentage,
-} from "../lib/utils";
+import { delay, rssiToPercentage } from "../lib/utils";
 import { getColorAt, objectToRGBAString } from "@/lib/utils-gradient";
 import { useSettings } from "./GlobalSettings";
 import { HeatmapSettings, SurveyResult, SurveyPoint } from "../lib/types";
@@ -25,7 +22,13 @@ import { getLogger } from "../lib/logger";
 const logger = getLogger("Floorplan");
 
 export default function ClickableFloorplan(): ReactNode {
-  const { settings, updateSettings, surveyPointActions, createTestSeries, switchTestSeries } = useSettings();
+  const {
+    settings,
+    updateSettings,
+    surveyPointActions,
+    createTestSeries,
+    switchTestSeries,
+  } = useSettings();
 
   const [imageLoaded, setImageLoaded] = useState(false);
   const imageRef = useRef<HTMLImageElement | null>(null);
@@ -382,7 +385,10 @@ export default function ClickableFloorplan(): ReactNode {
     } else {
       ctx.fillStyle = point.isEnabled
         ? objectToRGBAString(
-            getColorAt(rssiToPercentage(wifiInfo.rssi) / 100, settings.gradient),
+            getColorAt(
+              rssiToPercentage(wifiInfo.rssi) / 100,
+              settings.gradient,
+            ),
           )
         : "rgba(156, 163, 175, 0.9)";
     }
@@ -395,7 +401,9 @@ export default function ClickableFloorplan(): ReactNode {
     ctx.stroke();
 
     // Annotation
-    const annotation = isPlaceholder ? "no data" : `${wifiInfo.signalStrength}%`;
+    const annotation = isPlaceholder
+      ? "no data"
+      : `${wifiInfo.signalStrength}%`;
     ctx.font = `${FONT}px Arial`;
     const lines = annotation.split("\n");
     const boxWidth =
@@ -675,7 +683,8 @@ export default function ClickableFloorplan(): ReactNode {
         <Dialog
           open={renameDialog.open}
           onOpenChange={(open) => {
-            if (!open) setRenameDialog({ open: false, point: null, newName: "" });
+            if (!open)
+              setRenameDialog({ open: false, point: null, newName: "" });
           }}
         >
           <DialogContent>
@@ -692,7 +701,10 @@ export default function ClickableFloorplan(): ReactNode {
                   id="pointName"
                   value={renameDialog.newName}
                   onChange={(e) =>
-                    setRenameDialog((prev) => ({ ...prev, newName: e.target.value }))
+                    setRenameDialog((prev) => ({
+                      ...prev,
+                      newName: e.target.value,
+                    }))
                   }
                   placeholder="Point name"
                 />
@@ -734,8 +746,8 @@ export default function ClickableFloorplan(): ReactNode {
             <DialogHeader>
               <DialogTitle>Create new test series</DialogTitle>
               <DialogDescription>
-                Enter a name for the new measurement series. The positions of the
-                current points will be copied as placeholders.
+                Enter a name for the new measurement series. The positions of
+                the current points will be copied as placeholders.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -745,7 +757,10 @@ export default function ClickableFloorplan(): ReactNode {
                   id="seriesName"
                   value={newSeriesDialog.name}
                   onChange={(e) =>
-                    setNewSeriesDialog((prev) => ({ ...prev, name: e.target.value }))
+                    setNewSeriesDialog((prev) => ({
+                      ...prev,
+                      name: e.target.value,
+                    }))
                   }
                   placeholder="e.g. before WiFi optimization"
                 />

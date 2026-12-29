@@ -6,7 +6,14 @@
  * GET /api/settings?list=true&name=<floorplan-name> - lists all series for a floorplan
  */
 import { NextRequest, NextResponse } from "next/server";
-import { readFile, writeFile, mkdir, readdir, rename, copyFile, unlink } from "fs/promises";
+import {
+  readFile,
+  writeFile,
+  mkdir,
+  readdir,
+  rename,
+  unlink,
+} from "fs/promises";
 import path from "path";
 import { sanitizeFilename } from "@/lib/utils";
 
@@ -17,7 +24,10 @@ const SURVEYS_DIR = path.join(process.cwd(), "data", "surveys");
  * If a seriesId is provided, the file name includes the series id.
  * The default series keeps the original file name for backward compatibility.
  */
-function getSurveyPath(floorplanName: string, seriesId?: string | null): string {
+function getSurveyPath(
+  floorplanName: string,
+  seriesId?: string | null,
+): string {
   const sanitized = sanitizeFilename(floorplanName);
   if (!seriesId || seriesId === "default") {
     return path.join(SURVEYS_DIR, `${sanitized}.json`);
@@ -40,7 +50,9 @@ export async function GET(request: NextRequest) {
       const jsonFiles = files.filter((f) => f.endsWith(".json"));
 
       if (!name) {
-        return NextResponse.json({ surveys: jsonFiles.map((f) => f.replace(".json", "")) });
+        return NextResponse.json({
+          surveys: jsonFiles.map((f) => f.replace(".json", "")),
+        });
       }
 
       const sanitized = sanitizeFilename(name);
@@ -49,7 +61,9 @@ export async function GET(request: NextRequest) {
         return base === sanitized || base.startsWith(`${sanitized}.`);
       });
 
-      return NextResponse.json({ surveys: seriesFiles.map((f) => f.replace(".json", "")) });
+      return NextResponse.json({
+        surveys: seriesFiles.map((f) => f.replace(".json", "")),
+      });
     } catch (err) {
       return NextResponse.json(
         { error: `Unable to list surveys: ${err}` },
@@ -108,7 +122,7 @@ export async function POST(request: NextRequest) {
     try {
       await writeFile(tempPath, JSON.stringify(safeSettings, null, 2));
       await rename(tempPath, filePath);
-    } catch (renameErr) {
+    } catch {
       // Fallback: write directly to target file (less atomic but more compatible)
       await writeFile(filePath, JSON.stringify(safeSettings, null, 2));
       try {
