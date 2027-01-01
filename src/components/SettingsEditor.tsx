@@ -78,7 +78,9 @@ export default function SettingsEditor() {
     importInputRef.current?.click();
   }
 
-  async function handleImportFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+  async function handleImportFileChange(
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) {
     const file = e.target.files?.[0];
     if (!file) return;
     try {

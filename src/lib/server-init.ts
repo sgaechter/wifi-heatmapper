@@ -32,7 +32,6 @@ async function logSystemInfo(): Promise<void> {
     }
     logger.info(`OS Details: ${version}`);
 
-
     try {
       const { stdout } = await execAsync("iperf3 --version");
       logger.info(`iperf3 version: ${stdout.trim()}`);

@@ -30,15 +30,14 @@ export async function POST(request: NextRequest) {
     try {
       payload = JSON.parse(text);
     } catch {
-      return NextResponse.json(
-        { error: "Invalid JSON file" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Invalid JSON file" }, { status: 400 });
     }
 
     if (!payload.floorplanImageName || !payload.settings) {
       return NextResponse.json(
-        { error: "Invalid export file: missing floorplanImageName or settings" },
+        {
+          error: "Invalid export file: missing floorplanImageName or settings",
+        },
         { status: 400 },
       );
     }
